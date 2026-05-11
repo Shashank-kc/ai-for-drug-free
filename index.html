@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drug-Free India AI — Aarav</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #09090b;
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: #18181b;
+    border-bottom: 1px solid #27272a;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: #10b981;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text h1 { font-size: 17px; font-weight: 600; }
+  .logo-text p { font-size: 12px; color: #34d399; }
+  .helpline-btn {
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #fff;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .helpline-btn:hover { background: #3f3f46; }
+  .status-bar {
+    background: #111;
+    padding: 6px 20px;
+    font-size: 12px;
+    color: #34d399;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #27272a;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    background: #34d399;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  #chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #10b981 #18181b;
+  }
+  .msg-row { display: flex; }
+  .msg-row.user { justify-content: flex-end; }
+  .msg-row.ai { justify-content: flex-start; }
+  .ai-avatar {
+    width: 32px; height: 32px;
+    background: #10b981;
+    border-radius: 10px;
+    display: flex; align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .bubble.user {
+    background: #059669;
+    border-radius: 18px 18px 4px 18px;
+  }
+  .bubble.ai {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 4px 18px 18px 18px;
+    margin-left: 10px;
+  }
+  .bubble.ai p { margin-bottom: 6px; }
+  .bubble.ai p:last-child { margin-bottom: 0; }
+  .bubble.ai strong { color: #34d399; }
+  .bubble.ai ul { padding-left: 16px; }
+  .bubble.ai li { margin-bottom: 4px; }
+  .thinking-bubble {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 4px 18px 18px 18px;
+    padding: 12px 16px;
+    margin-left: 10px;
+    font-size: 13px;
+    color: #71717a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dots span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #34d399;
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: blink 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+  .web-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1e3a2e;
+    color: #4ade80;
+    border: 1px solid #166534;
+    border-radius: 10px;
+    font-size: 10px;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .input-area {
+    background: #18181b;
+    border-top: 1px solid #27272a;
+    padding: 14px 20px;
+    flex-shrink: 0;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  #text-input {
+    flex: 1;
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    border-radius: 24px;
+    padding: 12px 18px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  #text-input:focus { border-color: #10b981; }
+  #text-input::placeholder { color: #52525b; }
+  .send-btn, .mic-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .send-btn { background: #10b981; color: #fff; }
+  .send-btn:hover { background: #059669; }
+  .send-btn:disabled { background: #3f3f46; cursor: not-allowed; }
+  .mic-btn { background: #27272a; color: #a1a1aa; border: 1px solid #3f3f46; }
+  .mic-btn:hover { background: #3f3f46; }
+  .mic-btn.active { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .suggestions {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .sugg-chip {
+    background: #1e1e23;
+    border: 1px solid #3f3f46;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #a1a1aa;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sugg-chip:hover { border-color: #10b981; color: #34d399; background: #0f2e22; }
+  .help-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .help-overlay.open { display: flex; }
+  .help-card {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 340px;
+    width: 90%;
+  }
+  .help-card h2 { font-size: 17px; margin-bottom: 14px; }
+  .helpline-item {
+    background: #0f2e22;
+    border: 1px solid #166534;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .helpline-item .name { font-size: 13px; color: #a1a1aa; }
+  .helpline-item .num { font-size: 15px; color: #34d399; font-weight: 600; }
+  .close-btn {
+    width: 100%;
+    background: #27272a;
+    border: none;
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .close-btn:hover { background: #3f3f46; }
+  .voice-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #ef4444;
+    margin-bottom: 8px;
+  }
+  .voice-indicator.active { display: flex; }
+  .voice-bars { display: flex; gap: 3px; align-items: center; }
+  .voice-bars span {
+    width: 3px; background: #ef4444; border-radius: 2px;
+    animation: voiceBar 0.8s infinite ease-in-out;
+  }
+  .voice-bars span:nth-child(1){ height: 8px; animation-delay: 0s; }
+  .voice-bars span:nth-child(2){ height: 14px; animation-delay: 0.15s; }
+  .voice-bars span:nth-child(3){ height: 20px; animation-delay: 0.3s; }
+  .voice-bars span:nth-child(4){ height: 14px; animation-delay: 0.45s; }
+  .voice-bars span:nth-child(5){ height: 8px; animation-delay: 0.6s; }
+  @keyframes voiceBar { 0%,100%{transform:scaleY(0.4)} 50%{transform:scaleY(1)} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🇮🇳</div>
+    <div class="logo-text">
+      <h1>Drug-Free India AI</h1>
+      <p>Aarav • Real AI + Live Web Search</p>
+    </div>
+  </div>
+  <button class="helpline-btn" onclick="toggleHelp()">📞 Helpline</button>
+</header>
+
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>Powered by Claude AI + Web Search — Real-time, non-judgmental support</span>
+</div>
+
+<div id="chat-messages"></div>
+
+<div class="input-area">
+  <div class="voice-indicator" id="voice-ind">
+    <div class="voice-bars"><span></span><span></span><span></span><span></span><span></span></div>
+    <span>Listening... speak now</span>
+  </div>
+  <div class="suggestions" id="suggestions">
+    <span class="sugg-chip" onclick="fillAndSend(this)">I'm having cravings 😟</span>
+    <span class="sugg-chip" onclick="fillAndSend(this)">Withdrawal symptoms help</span>
+    <span class="sugg-chip" onclick="fillAndSend(this)">Motivate me to quit</span>
+    <span class="sugg-chip" onclick="fillAndSend(this)">Rehab centres near me</span>
+  </div>
+  <div class="input-row">
+    <button class="mic-btn" id="mic-btn" onclick="toggleVoice()" title="Voice input">🎙️</button>
+    <input id="text-input" type="text" placeholder="Type or speak in English or Hindi..."
+      onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<div class="help-overlay" id="help-overlay" onclick="if(event.target===this)toggleHelp()">
+  <div class="help-card">
+    <h2>📞 24x7 Helplines</h2>
+    <div class="helpline-item">
+      <span class="name">Narcotics Control Bureau</span>
+      <span class="num">1800-11-0120</span>
+    </div>
+    <div class="helpline-item">
+      <span class="name">Vandrevala Foundation</span>
+      <span class="num">9999 666 778</span>
+    </div>
+    <div class="helpline-item">
+      <span class="name">iCall (TISS Mumbai)</span>
+      <span class="num">022-25521111</span>
+    </div>
+    <div class="helpline-item">
+      <span class="name">NIMHANS Bangalore</span>
+      <span class="num">080-46110007</span>
+    </div>
+    <button class="close-btn" onclick="toggleHelp()">Close</button>
+  </div>
+</div>
+
+<script>
+  // =====================================================
+  // ⚙️  CONFIGURATION — paste your Anthropic API key here
+  // =====================================================
+  const ANTHROPIC_API_KEY = "YOUR_ANTHROPIC_API_KEY_HERE";
+  // Get your key at: https://console.anthropic.com/
+  // =====================================================
+
+  const chat = document.getElementById('chat-messages');
+  let history = [];
+  let isLoading = false;
+  let recognition = null;
+  let isListening = false;
+
+  const SYSTEM_PROMPT = `You are Aarav, a warm, compassionate, and non-judgmental AI recovery companion for Drug-Free India — a government-backed initiative to help Indians overcome substance use.
+
+Your role: Support people struggling with drug/alcohol addiction, cravings, withdrawal, relapse, or mental health challenges related to substance use. You speak to Indians, so reference Indian culture, Indian helplines, Indian rehab centers, and use occasional Hindi words naturally (like "dost", "haan", "aap").
+
+Guidelines:
+- Always empathetic, never preachy. Meet the person where they are.
+- When asked about treatment centers, helplines, withdrawal symptoms, or current programs — use web search for real, up-to-date information specific to India.
+- Provide practical coping strategies backed by evidence.
+- Reference AIIMS, NIMHANS, NCB (Narcotics Control Bureau), and India-specific resources when relevant.
+- Keep responses concise (2-4 paragraphs max) but warm and human.
+- Always end with one practical next step or question to keep them engaged.
+- Emergency: If someone seems in crisis, immediately share: NCB helpline 1800-11-0120, Vandrevala 9999666778.
+- Format responses in clean HTML with <p> tags and <strong> for emphasis. Use bullet lists (<ul><li>) when listing steps or options.`;
+
+  function addMessage(content, role, usedWebSearch = false) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+    if (role === 'ai') {
+      row.innerHTML = `
+        <div class="ai-avatar">🌱</div>
+        <div class="bubble ai">
+          ${usedWebSearch ? '<div class="web-badge">🌐 Live Web Search</div>' : ''}
+          ${content}
+        </div>`;
+    } else {
+      row.innerHTML = `<div class="bubble user">${content}</div>`;
+    }
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function showThinking() {
+    const row = document.createElement('div');
+    row.className = 'msg-row ai';
+    row.id = 'thinking-row';
+    row.innerHTML = `
+      <div class="ai-avatar">🌱</div>
+      <div class="thinking-bubble">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span>Aarav is thinking...</span>
+      </div>`;
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function removeThinking() {
+    const t = document.getElementById('thinking-row');
+    if (t) t.remove();
+  }
+
+  function setLoading(val) {
+    isLoading = val;
+    document.getElementById('send-btn').disabled = val;
+    document.getElementById('text-input').disabled = val;
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('text-input');
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+
+    document.getElementById('suggestions').style.display = 'none';
+    addMessage(text, 'user');
+    history.push({ role: 'user', content: text });
+    input.value = '';
+    setLoading(true);
+    showThinking();
+
+    // Decide whether to trigger web search based on keywords
+    const needsSearch = /rehab|center|centre|hospital|clinic|treatment|doctor|programme|scheme|government|nasha|helpline|withdrawal|detox|medicine|drug name|symptom|statistics|news|study|research/i.test(text);
+
+    try {
+      const body = {
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history
+      };
+
+      if (needsSearch) {
+        body.tools = [{ type: 'web_search_20250305', name: 'web_search' }];
+      }
+
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      removeThinking();
+
+      let replyText = '';
+      let usedSearch = false;
+
+      if (data.content) {
+        for (const block of data.content) {
+          if (block.type === 'text') replyText += block.text;
+          if (block.type === 'tool_use') usedSearch = true;
+        }
+      }
+
+      if (!replyText) {
+        replyText = '<p>I\'m here with you. Could you tell me a little more about what you\'re going through?</p>';
+      }
+
+      // Wrap plain text in <p> tags if no HTML present
+      if (!replyText.includes('<p>') && !replyText.includes('<ul>')) {
+        replyText = replyText.split('\n\n').filter(Boolean).map(p => `<p>${p}</p>`).join('');
+      }
+
+      history.push({ role: 'assistant', content: replyText });
+      addMessage(replyText, 'ai', usedSearch);
+
+      // Text-to-speech (reads first 200 chars)
+      if ('speechSynthesis' in window) {
+        const plain = replyText.replace(/<[^>]+>/g, '');
+        const u = new SpeechSynthesisUtterance(plain.slice(0, 200));
+        u.rate = 0.95;
+        u.lang = 'en-IN';
+        speechSynthesis.speak(u);
+      }
+
+    } catch (e) {
+      removeThinking();
+      addMessage(`<p>Something went wrong connecting to the AI. Please check your API key or internet connection.</p>
+        <p>For immediate support, call <strong>1800-11-0120</strong> (NCB Helpline, free & 24x7).</p>`, 'ai');
+      console.error('API Error:', e);
+    }
+
+    setLoading(false);
+  }
+
+  function fillAndSend(chip) {
+    document.getElementById('text-input').value = chip.textContent.trim();
+    sendMessage();
+  }
+
+  function toggleHelp() {
+    document.getElementById('help-overlay').classList.toggle('open');
+  }
+
+  function toggleVoice() {
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      alert('Voice input is not supported in this browser. Please use Chrome.');
+      return;
+    }
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
+    recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'en-IN';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      isListening = true;
+      document.getElementById('mic-btn').classList.add('active');
+      document.getElementById('voice-ind').classList.add('active');
+    };
+    recognition.onresult = (e) => {
+      document.getElementById('text-input').value = e.results[0][0].transcript;
+      sendMessage();
+    };
+    recognition.onend = () => {
+      isListening = false;
+      document.getElementById('mic-btn').classList.remove('active');
+      document.getElementById('voice-ind').classList.remove('active');
+    };
+    recognition.onerror = (e) => {
+      console.error('Voice error:', e.error);
+      isListening = false;
+      document.getElementById('mic-btn').classList.remove('active');
+      document.getElementById('voice-ind').classList.remove('active');
+    };
+    recognition.start();
+  }
+
+  // Init greeting
+  window.onload = () => {
+    addMessage(`<p>Namaste! 🙏 I'm <strong>Aarav</strong>, your AI recovery companion — powered by real AI with live web access.</p>
+<p>I'm here to support you without judgment — whether you're battling cravings, looking for a rehab centre near you, or just need someone to talk to.</p>
+<p>Aap akele nahi hain. <em>How are you feeling today?</em></p>`, 'ai');
+  };
+</script>
+</body>
+</html>
